@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>My Seforim Library</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,sans-serif;background:#e8d5b0;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:12px;}
+.wrap{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;border:1px solid #c9a87a;width:100%;max-width:980px;box-shadow:0 4px 18px rgba(120,70,10,0.22);}
+
+/* Banner */
+.banner{background:#6b3f1e;padding:9px 0 6px;text-align:center;border-bottom:2px solid #d4af37;}
+.banner-heb{font-size:20px;color:#f8e8b0;letter-spacing:0.05em;}
+.banner-eng{font-size:8px;color:#c8a030;letter-spacing:0.13em;margin-top:2px;}
+
+/* Rebbe bar */
+.rebbe-bar{background:#8c5c2e;display:flex;justify-content:center;align-items:center;gap:16px;padding:8px 0;border-bottom:2px solid #c9a87a;}
+.rebbe-frame{border:2px solid #d4af37;border-radius:4px;overflow:hidden;width:80px;height:100px;background:#6b3f1e;cursor:pointer;position:relative;flex-shrink:0;}
+.rebbe-frame img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;}
+.rebbe-hover{position:absolute;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;font-size:8px;color:#fff;text-align:center;}
+.rebbe-frame:hover .rebbe-hover{opacity:1;}
+.rebbe-name{color:#f5e6c0;font-size:11px;text-align:center;line-height:2.1;}
+
+/* Tabs */
+.tabs{background:#a8753c;display:flex;border-bottom:2px solid #c9a87a;}
+.tab{flex:1;padding:8px;text-align:center;font-size:12px;font-weight:500;color:rgba(255,240,200,0.55);cursor:pointer;border-bottom:3px solid transparent;transition:color .15s;}
+.tab.active{color:#f8e8b0;border-bottom:3px solid #d4af37;}
+.tab:hover:not(.active){color:rgba(255,240,200,0.85);}
+
+/* Body layout */
+.body{display:flex;flex:1;min-height:500px;}
+.sidebar{width:188px;min-width:188px;background:#9a6535;color:#fdf0d5;padding:11px 10px;display:flex;flex-direction:column;gap:8px;border-right:2px solid #c9a87a;}
+.sidebar-title{font-size:12px;font-weight:500;color:#fdf0d5;border-bottom:0.5px solid rgba(255,230,170,0.3);padding-bottom:6px;}
+.sbox{background:rgba(255,255,255,0.14);border-radius:8px;padding:7px 9px;border:0.5px solid rgba(212,175,55,0.4);}
+.slabel{font-size:9px;color:rgba(255,230,170,0.7);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px;}
+.sval{font-size:22px;font-weight:500;color:#f8e8b0;line-height:1;}
+.ssub{font-size:9px;color:rgba(255,230,170,0.55);margin-top:1px;}
+.ltitle{font-size:9px;color:rgba(255,230,170,0.7);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;margin-top:4px;}
+.lrow{display:flex;align-items:center;gap:5px;font-size:9px;color:rgba(255,240,200,0.9);margin-bottom:3px;}
+.lswatch{width:22px;height:8px;border-radius:2px;flex-shrink:0;}
+.btn-primary{background:#c47a20;color:#fff;border:none;border-radius:7px;padding:8px;font-size:12px;font-weight:500;cursor:pointer;width:100%;}
+.btn-primary:hover{background:#d98828;}
+.btn-secondary{background:#3a6b8a;color:#fff;border:none;border-radius:7px;padding:8px;font-size:12px;font-weight:500;cursor:pointer;width:100%;display:none;}
+.btn-secondary:hover{background:#4a7a9b;}
+
+/* Main area */
+.main{flex:1;background:#fdf6ec;display:flex;flex-direction:column;overflow:hidden;}
+.search-bar{background:#c09060;padding:5px 10px;}
+.search-bar input{width:100%;padding:5px 9px;border-radius:6px;border:none;font-size:12px;background:rgba(255,255,255,0.3);color:#3a1e00;outline:none;}
+.search-bar input::placeholder{color:rgba(80,40,0,0.45);}
+.panel-hdr{background:#c09060;padding:5px 12px;color:rgba(60,30,0,0.65);font-size:11px;flex-shrink:0;}
+
+/* Shelves */
+.shelves{flex:1;overflow-y:auto;padding:9px 11px 14px;background:#fdf6ec;}
+.shelf-wrap{margin-bottom:16px;}
+.shelf-board{background:#d4a46a;border-radius:3px 3px 0 0;padding:6px 8px 0;display:flex;flex-wrap:wrap;gap:0;align-items:flex-end;min-height:110px;}
+.shelf-edge{height:12px;background:#a07040;border-radius:0 0 3px 3px;box-shadow:inset 0 3px 5px rgba(0,0,0,0.18);}
+.shelf-label{font-size:9px;color:rgba(80,40,0,0.35);padding:0 2px 3px;width:100%;}
+.empty-shelf-msg{font-size:11px;color:rgba(100,60,10,0.45);padding:14px 0;width:100%;text-align:center;}
+
+/* Books */
+.book{cursor:pointer;flex-shrink:0;transition:transform .12s ease;}
+.book:hover{transform:translateY(-9px);}
+.b-cover-wrap{border-radius:2px 4px 4px 2px;overflow:hidden;box-shadow:2px 0 5px rgba(0,0,0,0.55);}
+.b-cover-wrap img{display:block;object-fit:cover;}
+.b-fb{display:flex;align-items:center;justify-content:center;padding:3px;text-align:center;}
+.b-fb span{font-size:6px;font-weight:500;color:rgba(255,255,255,0.9);line-height:1.2;word-break:break-word;}
+.b-spine{writing-mode:vertical-rl;font-size:7px;font-weight:500;color:rgba(255,255,255,0.92);display:flex;align-items:center;justify-content:center;padding:2px 1px;overflow:hidden;box-shadow:-2px 0 3px rgba(0,0,0,0.4);white-space:nowrap;text-overflow:ellipsis;border-radius:2px 0 0 2px;}
+
+/* Wishlist panel */
+.wishlist{flex:1;overflow-y:auto;padding:9px 11px;display:none;}
+.wish-item{background:#fff;border-radius:8px;padding:9px 11px;margin-bottom:7px;border:0.5px solid #ddd;display:flex;gap:9px;align-items:flex-start;}
+.wish-thumb{width:46px;height:64px;border-radius:3px;overflow:hidden;background:#8b5a2b;flex-shrink:0;}
+.wish-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.wish-thumb-fb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;text-align:center;padding:3px;}
+.wish-info{flex:1;min-width:0;}
+.wish-name{font-size:13px;font-weight:500;color:#111;margin-bottom:2px;}
+.wish-meta{font-size:10px;color:#888;margin-bottom:5px;}
+.wish-btns{display:flex;gap:5px;flex-wrap:wrap;}
+.wbtn-got{background:#1a6b3c;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-size:11px;cursor:pointer;font-weight:500;}
+.wbtn-edit{background:none;border:0.5px solid #bbb;border-radius:6px;padding:4px 9px;font-size:11px;cursor:pointer;color:#555;}
+.wbtn-del{background:none;border:0.5px solid #ffaaaa;border-radius:6px;padding:4px 9px;font-size:11px;cursor:pointer;color:#a32d2d;}
+.empty-wish{text-align:center;color:#bbb;padding:36px 18px;font-size:13px;line-height:1.7;}
+
+/* Overlays */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:300;align-items:center;justify-content:center;}
+.overlay.open{display:flex;}
+
+/* Modals */
+.modal{background:#fff;border-radius:12px;padding:1.2rem;width:370px;border:0.5px solid #ddd;max-height:93vh;overflow-y:auto;}
+.modal h2{font-size:14px;font-weight:500;color:#111;margin-bottom:11px;}
+.field{margin-bottom:8px;}
+.field label{font-size:10px;color:#555;display:block;margin-bottom:2px;}
+.field input,.field select,.field textarea{width:100%;padding:5px 8px;border:0.5px solid #ccc;border-radius:7px;font-size:12px;background:#f8f8f8;color:#111;outline:none;}
+.field input:focus,.field select:focus{border-color:#8b5a2b;}
+.field textarea{resize:vertical;min-height:48px;}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;}
+.upload-box{border:1.5px dashed #bbb;border-radius:8px;padding:8px;text-align:center;cursor:pointer;background:#f8f8f8;font-size:11px;color:#888;position:relative;min-height:42px;}
+.upload-box:hover{border-color:#5c3010;}
+.upload-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-preview{width:100%;max-height:70px;object-fit:contain;border-radius:4px;margin-top:5px;display:none;}
+.mbtns{display:flex;gap:7px;margin-top:11px;}
+.btn-cancel{flex:1;padding:6px;background:none;border:0.5px solid #ccc;border-radius:7px;font-size:11px;cursor:pointer;color:#555;}
+.btn-save{flex:2;padding:6px;background:#5c3010;border:none;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;color:#fff;}
+.btn-save:hover{background:#7a4018;}
+.btn-save-blue{flex:2;padding:6px;background:#1a4a6b;border:none;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;color:#fff;}
+.btn-save-blue:hover{background:#1e5a80;}
+.section-title{font-size:10px;font-weight:500;color:#888;text-transform:uppercase;letter-spacing:.04em;margin:10px 0 5px;border-top:0.5px solid #eee;padding-top:8px;}
+
+/* Orientation picker */
+.orient-modal{background:#fff;border-radius:12px;padding:1.4rem;width:280px;border:0.5px solid #ddd;text-align:center;}
+.orient-modal h3{font-size:14px;font-weight:500;margin-bottom:5px;color:#111;}
+.orient-modal p{font-size:11px;color:#888;margin-bottom:14px;}
+.orient-btns{display:flex;gap:10px;justify-content:center;}
+.obtn{flex:1;padding:14px 8px;border:1.5px solid #ddd;border-radius:8px;cursor:pointer;background:#fafafa;font-size:11px;color:#333;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.obtn:hover,.obtn.sel{border-color:#5c3010;background:#f5e6c8;color:#5c3010;}
+.o-cover-icon{width:28px;height:38px;background:#8b5a2b;border-radius:2px 4px 4px 2px;}
+.o-spine-icon{width:11px;height:38px;background:#8b5a2b;border-radius:2px 0 0 2px;}
+
+/* Scan modal */
+.scan-modal{background:#fff;border-radius:12px;padding:1.3rem;width:380px;border:0.5px solid #ddd;max-height:93vh;overflow-y:auto;}
+.scan-modal h2{font-size:14px;font-weight:500;color:#111;margin-bottom:8px;}
+.scan-preview-area{background:#f5f5f5;border-radius:8px;border:0.5px solid #ddd;padding:8px;min-height:100px;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:10px;}
+.scan-preview-area img{max-width:100%;max-height:180px;border-radius:4px;display:block;}
+.scan-result-card{background:#f8f8f8;border:0.5px solid #ddd;border-radius:8px;padding:9px;margin-bottom:7px;}
+.scan-result-title{font-size:12px;font-weight:500;color:#111;margin-bottom:4px;}
+.scan-result-meta{font-size:10px;color:#888;}
+.scan-btn-row{display:flex;gap:7px;margin-top:8px;}
+.scan-add-btn{flex:1;padding:5px;background:#1a6b3c;border:none;border-radius:6px;font-size:11px;cursor:pointer;color:#fff;font-weight:500;}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid #ddd;border-top-color:#5c3010;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Detail modal */
+.dmodal{background:#fff;border-radius:12px;padding:1.2rem;width:320px;border:0.5px solid #ddd;max-height:93vh;overflow-y:auto;}
+.dhead{display:flex;gap:10px;margin-bottom:10px;}
+.dimg-wrap{flex-shrink:0;position:relative;cursor:pointer;}
+.dimg{border-radius:3px;overflow:hidden;background:#8b5a2b;}
+.dimg img{display:block;object-fit:cover;}
+.dimg-fb{display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;text-align:center;padding:4px;}
+.dimg-hover{position:absolute;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;border-radius:3px;font-size:8px;color:#fff;text-align:center;}
+.dimg-wrap:hover .dimg-hover{opacity:1;}
+.dname{font-size:13px;font-weight:500;color:#111;margin-bottom:4px;line-height:1.3;}
+.dbadge{display:inline-block;font-size:9px;padding:2px 7px;border-radius:20px;font-weight:500;margin-right:2px;margin-bottom:2px;}
+.drows{border-top:0.5px solid #eee;padding-top:6px;margin-top:4px;}
+.drow{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:0.5px solid #f5f5f5;}
+.drow:last-child{border-bottom:none;}
+.dk{color:#888;}
+.dv{color:#111;font-weight:500;}
+.dbtns{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;}
+.db-close{padding:5px 9px;background:none;border:0.5px solid #ccc;border-radius:7px;font-size:10px;cursor:pointer;color:#555;}
+.db-edit{padding:5px 9px;background:#5c3010;border:none;border-radius:7px;font-size:10px;cursor:pointer;color:#fff;}
+.db-del{padding:5px 9px;background:#a32d2d;border:none;border-radius:7px;font-size:10px;cursor:pointer;color:#fff;}
+.db-del-set{padding:5px 9px;background:#6b1a1a;border:none;border-radius:7px;font-size:10px;cursor:pointer;color:#fff;}
+
+/* Got-it modal */
+.gotit-modal{background:#fff;border-radius:12px;padding:1.2rem;width:340px;border:0.5px solid #ddd;}
+.gotit-modal h2{font-size:14px;font-weight:500;color:#111;margin-bottom:11px;}
+.link-row{display:flex;gap:6px;}
+.link-row input{flex:1;}
+.fetch-btn{padding:5px 10px;background:#1a4a6b;border:none;border-radius:7px;font-size:11px;font-weight:500;cursor:pointer;color:#fff;white-space:nowrap;}
+.fetch-note{font-size:10px;margin-top:3px;display:none;}
+.fetch-note.ok{color:#1a6b3c;display:block;}
+.fetch-note.err{color:#a32d2d;display:block;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <!-- Banner -->
+  <div class="banner">
+    <div class="banner-heb">יחי אדוננו מורנו ורבנו מלך המשיח לעולם ועד</div>
+    <div class="banner-eng">YECHI ADONEINU MOREINU V'RABBEINU MELECH HAMOSHIACH L'OLAM VA'ED</div>
+  </div>
+
+  <!-- Rebbe -->
+  <div class="rebbe-bar">
+    <div class="rebbe-frame" onclick="document.getElementById('rf').click()">
+      <img id="rebbe-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Menachem_Mendel_Schneerson.jpg/220px-Menachem_Mendel_Schneerson.jpg" alt="The Rebbe"/>
+      <div class="rebbe-hover">Change photo</div>
+    </div>
+    <input type="file" id="rf" accept="image/*" style="display:none;"/>
+    <div class="rebbe-name">כ"ק אדמו"ר<br>מנחם מענדל שניאורסאהן<br><span style="color:#b8902a;font-size:10px;">מלך המשיח שליט"א</span></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" id="tab-lib" onclick="switchTab('lib')">📚 My Library</div>
+    <div class="tab" id="tab-wish" onclick="switchTab('wish')">⭐ Wishlist</div>
+  </div>
+
+  <!-- Body -->
+  <div class="body">
+    <div class="sidebar">
+      <div class="sidebar-title">My Library</div>
+      <div class="sbox"><div class="slabel">Total Seforim</div><div class="sval" id="s-total">0</div><div class="ssub">in collection</div></div>
+      <div class="sbox"><div class="slabel">Owed to Parents</div><div class="sval" id="s-owed">$0</div><div class="ssub">to pay back</div></div>
+      <div class="sbox"><div class="slabel">Own Spending</div><div class="sval" id="s-own">$0</div><div class="ssub">personal + gifts</div></div>
+      <div class="sbox"><div class="slabel">Wishlist</div><div class="sval" id="s-wish">0</div><div class="ssub">items wanted</div></div>
+      <div class="ltitle">Spine color = payment</div>
+      <div class="lrow"><div class="lswatch" style="background:#6b3fa0;"></div>Parents' savings</div>
+      <div class="lrow"><div class="lswatch" style="background:#1a6b3c;"></div>Own money</div>
+      <div class="lrow"><div class="lswatch" style="background:#b8681f;"></div>Gift</div>
+      <div class="lrow"><div class="lswatch" style="background:#4a7a9b;"></div>Other</div>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;">
+        <button class="btn-primary" id="btn-add-lib" onclick="openAdd()">+ Add Sefer</button>
+        <button class="btn-primary" id="btn-scan" onclick="openScan()" style="background:#6b3fa0;">📷 Scan Books</button>
+        <button class="btn-secondary" id="btn-add-wish" onclick="openWishAdd()">+ Add to Wishlist</button>
+      </div>
+    </div>
+
+    <div class="main" id="main">
+      <!-- Library view -->
+      <div id="lib-view" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="search-bar"><input id="search-inp" type="text" placeholder="Search by name, author, set..." oninput="renderLibrary()"/></div>
+        <div class="panel-hdr">Collection — click any book for details</div>
+        <div class="shelves" id="shelves"></div>
+      </div>
+      <!-- Wishlist view -->
+      <div id="wish-view" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="search-bar"><input id="wish-search" type="text" placeholder="Search wishlist..." oninput="renderWishlist()"/></div>
+        <div class="panel-hdr">Wishlist — press "Got it!" to move to shelf</div>
+        <div class="wishlist" id="wish-list" style="display:block;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= ADD / EDIT SEFER MODAL ======= -->
+  <div class="overlay" id="add-ov">
+    <div class="modal">
+      <h2 id="add-title">Add Sefer or Set</h2>
+      <div class="field"><label>Name of Sefer / Set *</label><input type="text" id="i-name" placeholder="e.g. Mishnah Berurah"/></div>
+      <div class="r2">
+        <div class="field"><label>Volumes in set</label><input type="number" id="i-vols" value="1" min="1" max="60"/></div>
+        <div class="field"><label>Total price ($) <span style="color:#aaa;font-size:9px;">optional</span></label><input type="number" id="i-price" placeholder="0.00" min="0" step="0.01"/></div>
+      </div>
+      <div class="r2">
+        <div class="field"><label>Payment method</label>
+          <select id="i-pay"><option value="parents">Parents' savings</option><option value="own">My own money</option><option value="gift">Gift</option><option value="other">Other</option></select>
+        </div>
+        <div class="field"><label>Location</label>
+          <select id="i-loc"><option value="home">In my house</option><option value="yeshivah">Yeshivah</option><option value="lent">Lent out</option><option value="missing">Missing</option><option value="other">Other</option></select>
+        </div>
+      </div>
+      <div class="section-title">Optional Details</div>
+      <div class="r2">
+        <div class="field"><label>Author</label><input type="text" id="i-author" placeholder=""/></div>
+        <div class="field"><label>Condition</label>
+          <select id="i-cond"><option value="new">New</option><option value="used">Used</option></select>
+        </div>
+      </div>
+      <div class="r2">
+        <div class="field"><label>Size</label>
+          <select id="i-size"><option value="">— select —</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option><option value="xlarge">X-Large</option></select>
+        </div>
+        <div class="field"><label>Moshiach status</label>
+          <select id="i-mosh"><option value="mishichist">Mishichist</option><option value="consensus">Consensus</option><option value="anti">Anti</option><option value="old">Old</option><option value="unknown">Unknown</option></select>
+        </div>
+      </div>
+      <div class="section-title">Photo <span style="color:#aaa;font-size:9px;font-weight:400;">optional</span></div>
+      <div class="field">
+        <div class="upload-box" id="add-upload-box">
+          <input type="file" id="i-photo" accept="image/*" onchange="handleAddPhoto(this)"/>
+          <span id="i-photo-txt">Tap to upload cover or spine photo</span>
+          <img id="i-photo-prev" class="upload-preview"/>
+        </div>
+      </div>
+      <input type="hidden" id="i-orient" value="cover"/>
+      <input type="hidden" id="i-edit-id" value=""/>
+      <div class="mbtns">
+        <button class="btn-cancel" onclick="closeAll()">Cancel</button>
+        <button class="btn-save" onclick="saveSefer()">Save to Library</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= ORIENTATION PICKER ======= -->
+  <div class="overlay" id="orient-ov">
+    <div class="orient-modal">
+      <h3>What type of photo is this?</h3>
+      <p>Sets how the book appears on the shelf</p>
+      <div class="orient-btns">
+        <div class="obtn" id="ob-cover" onclick="pickOrient('cover')">
+          <div class="o-cover-icon"></div><span>Front cover</span>
+        </div>
+        <div class="obtn" id="ob-spine" onclick="pickOrient('spine')">
+          <div class="o-spine-icon"></div><span>Spine</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= SCAN BOOKS MODAL ======= -->
+  <div class="overlay" id="scan-ov">
+    <div class="scan-modal">
+      <h2>📷 Scan Books</h2>
+      <p style="font-size:11px;color:#888;margin-bottom:8px;">Take or upload a photo of one or more books. We'll try to identify them automatically.</p>
+      <div class="upload-box" style="margin-bottom:8px;">
+        <input type="file" id="scan-file" accept="image/*" capture="environment" onchange="handleScanPhoto(this)"/>
+        <span id="scan-txt">Tap to take or upload a photo of books</span>
+        <img id="scan-prev" class="upload-preview" style="max-height:180px;"/>
+      </div>
+      <div id="scan-spinner" style="text-align:center;padding:10px;display:none;"><span class="spinner"></span> <span style="font-size:11px;color:#888;margin-left:6px;">Identifying books...</span></div>
+      <div id="scan-results"></div>
+      <div class="mbtns">
+        <button class="btn-cancel" onclick="closeAll()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= WISHLIST ADD / EDIT ======= -->
+  <div class="overlay" id="wish-ov">
+    <div class="modal">
+      <h2 id="wish-title">Add to Wishlist</h2>
+      <div class="field">
+        <label>Paste a link <span style="color:#aaa;font-size:9px;">optional — auto-fetches details</span></label>
+        <div class="link-row">
+          <input type="text" id="w-link" placeholder="https://..."/>
+          <button class="fetch-btn" onclick="fetchWishLink()">Fetch</button>
+        </div>
+        <div class="fetch-note" id="fetch-note"></div>
+      </div>
+      <div class="field"><label>Name *</label><input type="text" id="w-name" placeholder="Sefer name"/></div>
+      <div class="r2">
+        <div class="field"><label>Author</label><input type="text" id="w-author"/></div>
+        <div class="field"><label>Price ($)</label><input type="number" id="w-price" placeholder="0.00" min="0" step="0.01"/></div>
+      </div>
+      <div class="r2">
+        <div class="field"><label>Volumes</label><input type="number" id="w-vols" value="1" min="1" max="60"/></div>
+        <div class="field"><label>Size</label>
+          <select id="w-size"><option value="">— select —</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option><option value="xlarge">X-Large</option></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Photo <span style="color:#aaa;font-size:9px;">optional</span></label>
+        <div class="upload-box">
+          <input type="file" id="w-photo" accept="image/*" onchange="handleWishPhoto(this)"/>
+          <span id="w-photo-txt">Tap to upload</span>
+          <img id="w-photo-prev" class="upload-preview"/>
+        </div>
+      </div>
+      <input type="hidden" id="w-edit-id" value=""/>
+      <div class="mbtns">
+        <button class="btn-cancel" onclick="closeAll()">Cancel</button>
+        <button class="btn-save-blue" onclick="saveWish()">Save to Wishlist</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= GOT IT MODAL ======= -->
+  <div class="overlay" id="gotit-ov">
+    <div class="gotit-modal">
+      <h2>Got it! — Add to shelf</h2>
+      <div class="r2">
+        <div class="field"><label>Payment method</label>
+          <select id="g-pay"><option value="parents">Parents' savings</option><option value="own">My own money</option><option value="gift">Gift</option><option value="other">Other</option></select>
+        </div>
+        <div class="field"><label>Location</label>
+          <select id="g-loc"><option value="home">In my house</option><option value="yeshivah">Yeshivah</option><option value="lent">Lent out</option><option value="missing">Missing</option><option value="other">Other</option></select>
+        </div>
+      </div>
+      <div class="r3">
+        <div class="field"><label>Price paid ($)</label><input type="number" id="g-price" placeholder="0.00" min="0" step="0.01"/></div>
+        <div class="field"><label>Condition</label>
+          <select id="g-cond"><option value="new">New</option><option value="used">Used</option></select>
+        </div>
+        <div class="field"><label>Moshiach status</label>
+          <select id="g-mosh"><option value="mishichist">Mishichist</option><option value="consensus">Consensus</option><option value="anti">Anti</option><option value="old">Old</option><option value="unknown">Unknown</option></select>
+        </div>
+      </div>
+      <input type="hidden" id="g-wid"/>
+      <div class="mbtns">
+        <button class="btn-cancel" onclick="closeAll()">Cancel</button>
+        <button class="btn-save" onclick="confirmGotIt()">Move to Shelf</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= DETAIL MODAL ======= -->
+  <div class="overlay" id="det-ov">
+    <div class="dmodal" id="det-content"></div>
+  </div>
+
+  <!-- Hidden change-photo input -->
+  <input type="file" id="cpf" accept="image/*" style="display:none;"/>
+</div>
+
+<script>
+/* =====================================================
+   CONSTANTS
+   ===================================================== */
+const PC={parents:'#6b3fa0',own:'#1a6b3c',gift:'#b8681f',other:'#4a7a9b'};
+const PL={parents:"Parents' savings",own:'Own money',gift:'Gift',other:'Other'};
+const LL={home:'In my house',yeshivah:'Yeshivah',lent:'Lent out',missing:'Missing',other:'Other'};
+const ML={mishichist:'Mishichist',consensus:'Consensus',anti:'Anti',old:'Old',unknown:'Unknown'};
+const SZL={small:'Small',medium:'Medium',large:'Large',xlarge:'X-Large'};
+const SK='seforim_v4', WK='wish_v4', RK='rebbe_v4';
+const PER_SHELF=10;
+
+/* =====================================================
+   STATE
+   ===================================================== */
+let seforim=[], wishlist=[], coverCache={};
+let pendingPhoto=null, orientCb=null, changingId=null;
+
+/* =====================================================
+   PERSISTENCE
+   ===================================================== */
+function save(){
+  try{localStorage.setItem(SK,JSON.stringify(seforim));}catch(e){console.warn('Save failed',e);}
+  try{localStorage.setItem(WK,JSON.stringify(wishlist));}catch(e){}
+}
+function load(){
+  try{const r=localStorage.getItem(SK);if(r)seforim=JSON.parse(r);}catch(e){seforim=[];}
+  try{const r=localStorage.getItem(WK);if(r)wishlist=JSON.parse(r);}catch(e){wishlist=[];}
+  const rp=localStorage.getItem(RK);
+  if(rp)document.getElementById('rebbe-img').src=rp;
+}
+
+/* =====================================================
+   HELPERS
+   ===================================================== */
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function uid(){return Date.now()+Math.floor(Math.random()*99999);}
+function readFile(f,cb){const r=new FileReader();r.onload=e=>cb(e.target.result);r.readAsDataURL(f);}
+
+function closeAll(){
+  ['add-ov','det-ov','wish-ov','gotit-ov','orient-ov','scan-ov'].forEach(id=>{
+    document.getElementById(id).classList.remove('open');
+  });
+  pendingPhoto=null;
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+['add-ov','det-ov','wish-ov','gotit-ov','orient-ov','scan-ov'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){if(e.target===this)closeAll();});
+});
+
+/* =====================================================
+   REBBE PHOTO
+   ===================================================== */
+document.getElementById('rf').addEventListener('change',function(){
+  const f=this.files[0];if(!f)return;
+  readFile(f,url=>{
+    document.getElementById('rebbe-img').src=url;
+    try{localStorage.setItem(RK,url);}catch(e){}
+  });
+});
+
+/* =====================================================
+   TAB SWITCHING
+   ===================================================== */
+function switchTab(t){
+  document.getElementById('tab-lib').classList.toggle('active',t==='lib');
+  document.getElementById('tab-wish').classList.toggle('active',t==='wish');
+  document.getElementById('lib-view').style.display=t==='lib'?'flex':'none';
+  document.getElementById('wish-view').style.display=t==='wish'?'flex':'none';
+  document.getElementById('btn-add-lib').style.display=t==='lib'?'block':'none';
+  document.getElementById('btn-scan').style.display=t==='lib'?'block':'none';
+  document.getElementById('btn-add-wish').style.display=t==='wish'?'block':'none';
+  if(t==='wish')renderWishlist();
+}
+
+/* =====================================================
+   ORIENTATION PICKER
+   ===================================================== */
+function askOrient(cb){
+  orientCb=cb;
+  document.getElementById('orient-ov').classList.add('open');
+}
+function pickOrient(type){
+  document.getElementById('orient-ov').classList.remove('open');
+  if(orientCb){orientCb(type);orientCb=null;}
+}
+
+/* =====================================================
+   PHOTO HANDLERS
+   ===================================================== */
+function handleAddPhoto(inp){
+  const f=inp.files[0];if(!f)return;
+  readFile(f,url=>{
+    askOrient(type=>{
+      pendingPhoto={url,type};
+      document.getElementById('i-orient').value=type;
+      const p=document.getElementById('i-photo-prev');p.src=url;p.style.display='block';
+      document.getElementById('i-photo-txt').textContent='Photo set ('+type+') — tap to replace';
+    });
+  });
+}
+
+function handleWishPhoto(inp){
+  const f=inp.files[0];if(!f)return;
+  readFile(f,url=>{
+    pendingPhoto={url,type:'cover'};
+    const p=document.getElementById('w-photo-prev');p.src=url;p.style.display='block';
+    document.getElementById('w-photo-txt').textContent='Photo set — tap to replace';
+  });
+}
+
+/* Change photo from detail panel */
+document.getElementById('cpf').addEventListener('change',function(){
+  const f=this.files[0];if(!f||!changingId)return;
+  const idAtTime=changingId;
+  readFile(f,url=>{
+    askOrient(type=>{
+      const s=seforim.find(x=>x.id===idAtTime);
+      if(s){s.cover=url;s.userPhoto=true;s.orientation=type;save();renderLibrary();showDetail(idAtTime);}
+    });
+  });
+  this.value='';
+});
+function triggerChange(id){changingId=id;document.getElementById('cpf').click();}
+
+/* =====================================================
+   AI BOOK LOOKUP (Claude API) + Open Library fallback
+   ===================================================== */
+async function aiLookupBook(name){
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:400,
+        messages:[{role:'user',content:'I have a sefer (Jewish religious book) called: "'+name+'". Return ONLY a JSON object (no markdown) with these fields: {"fullTitle":"...","author":"...","hebrewTitle":"...","description":"...","volumes":1}. If you do not know it, put empty strings but still return valid JSON.'}]
+      })
+    });
+    const data=await resp.json();
+    const text=(data.content||[]).map(c=>c.text||'').join('');
+    const clean=text.replace(/```json|```/g,'').trim();
+    return JSON.parse(clean);
+  }catch(e){return null;}
+}
+
+async function getCover(name){
+  if(coverCache[name]!==undefined)return coverCache[name];
+  try{
+    const r=await fetch('https://openlibrary.org/search.json?q='+encodeURIComponent(name)+'&limit=1&fields=cover_i,isbn,author_name,title');
+    const d=await r.json();
+    const doc=d.docs&&d.docs[0];
+    let url=null;
+    if(doc&&doc.cover_i)url='https://covers.openlibrary.org/b/id/'+doc.cover_i+'-M.jpg';
+    else if(doc&&doc.isbn&&doc.isbn[0])url='https://covers.openlibrary.org/b/isbn/'+doc.isbn[0]+'-M.jpg';
+    coverCache[name]={url,author:(doc&&doc.author_name&&doc.author_name[0])||''};
+    return coverCache[name];
+  }catch(e){}
+  coverCache[name]={url:null,author:''};
+  return coverCache[name];
+}
+
+/* =====================================================
+   ADD / EDIT SEFER
+   ===================================================== */
+function openAdd(prefill){
+  pendingPhoto=null;
+  /* Reset form */
+  const reset=(id,v='')=>{const el=document.getElementById(id);if(el)el.value=v;};
+  reset('i-name','');reset('i-vols',1);reset('i-price','');reset('i-pay','parents');
+  reset('i-loc','home');reset('i-author','');reset('i-cond','new');reset('i-size','');
+  reset('i-mosh','mishichist');reset('i-orient','cover');reset('i-edit-id','');
+  const pp=document.getElementById('i-photo-prev');pp.src='';pp.style.display='none';
+  document.getElementById('i-photo-txt').textContent='Tap to upload cover or spine photo';
+  document.getElementById('i-photo').value='';
+  document.getElementById('add-title').textContent='Add Sefer or Set';
+
+  if(prefill){
+    reset('i-name',prefill.setName||prefill.name||'');
+    reset('i-vols',prefill.totalVols||1);
+    reset('i-price',prefill.totalVols>1?(prefill.price*(prefill.totalVols||1)).toFixed(2):(prefill.price||''));
+    reset('i-pay',prefill.pay||'parents');
+    reset('i-loc',prefill.loc||'home');
+    reset('i-author',prefill.author||'');
+    reset('i-cond',prefill.condition||'new');
+    reset('i-size',prefill.size||'');
+    reset('i-mosh',prefill.moshiach||'mishichist');
+    reset('i-orient',prefill.orientation||'cover');
+    reset('i-edit-id',String(prefill.id||''));
+    document.getElementById('add-title').textContent='Edit Sefer';
+    if(prefill.cover){
+      pendingPhoto={url:prefill.cover,type:prefill.orientation||'cover'};
+      pp.src=prefill.cover;pp.style.display='block';
+      document.getElementById('i-photo-txt').textContent='Current photo — tap to replace';
+    }
+  }
+  document.getElementById('add-ov').classList.add('open');
+  setTimeout(()=>document.getElementById('i-name').focus(),50);
+}
+
+async function saveSefer(){
+  const name=document.getElementById('i-name').value.trim();
+  if(!name){document.getElementById('i-name').focus();return;}
+  const vols=Math.max(1,parseInt(document.getElementById('i-vols').value)||1);
+  const totalPrice=parseFloat(document.getElementById('i-price').value)||0;
+  const pay=document.getElementById('i-pay').value;
+  const loc=document.getElementById('i-loc').value;
+  const author=document.getElementById('i-author').value.trim();
+  const condition=document.getElementById('i-cond').value;
+  const size=document.getElementById('i-size').value;
+  const moshiach=document.getElementById('i-mosh').value;
+  const orient=document.getElementById('i-orient').value||'cover';
+  const editId=document.getElementById('i-edit-id').value;
+
+  /* FIX: capture photo BEFORE closeAll() which nulls pendingPhoto */
+  const savedPhoto=pendingPhoto?{url:pendingPhoto.url,type:pendingPhoto.type}:null;
+  closeAll();
+
+  let cover=savedPhoto?savedPhoto.url:null;
+  let orientation=savedPhoto?savedPhoto.type:orient;
+  if(!cover){
+    /* Try Open Library first, then AI */
+    const olRes=await getCover(name);
+    cover=olRes&&olRes.url||null;
+    if(!cover||!author){
+      const aiRes=await aiLookupBook(name);
+      if(aiRes){
+        if(!cover&&aiRes.hebrewTitle){const r2=await getCover(aiRes.hebrewTitle);cover=r2&&r2.url||null;}
+        /* If AI found an author and user left it blank, use it (edit only if not overriding) */
+        if(aiRes.author&&!author&&editId===''){
+          /* patch author into already-pushed items below — store for now */
+          window._aiAuthor=aiRes.author;
+        }
+        if(aiRes.volumes>1&&vols===1){/* suggest vol count — skip auto-set to avoid confusion */}
+      }
+    }
+  }
+
+  if(editId){
+    const idx=seforim.findIndex(x=>String(x.id)===editId);
+    if(idx>-1){
+      const old=seforim[idx];
+      seforim[idx]={...old,setName:name,name:old.totalVols>1?name+' '+old.vol:name,price:vols>0?totalPrice/vols:totalPrice,pay,loc,author,condition,size,moshiach,cover,userPhoto:!!savedPhoto,orientation};
+      save();renderLibrary();return;
+    }
+  }
+  const pp=vols>0?totalPrice/vols:totalPrice;
+  const sid=uid();
+  const finalAuthor=author||(window._aiAuthor||'');
+  window._aiAuthor=null;
+  for(let i=0;i<vols;i++){
+    seforim.push({id:uid(),setId:sid,name:vols>1?name+' '+(i+1):name,setName:name,vol:vols>1?i+1:null,totalVols:vols,price:pp,pay,loc,author:finalAuthor,condition,size,moshiach,cover,userPhoto:!!savedPhoto,orientation});
+  }
+  save();renderLibrary();
+}
+
+/* =====================================================
+   DELETE
+   ===================================================== */
+function delOne(id){
+  if(!confirm('Remove this sefer from your library?'))return;
+  seforim=seforim.filter(x=>x.id!==id);
+  save();closeAll();renderLibrary();
+}
+function delSet(sid,n){
+  if(!confirm('Remove all '+n+' volumes of this set?'))return;
+  seforim=seforim.filter(x=>x.setId!==sid);
+  save();closeAll();renderLibrary();
+}
+
+/* =====================================================
+   DETAIL PANEL
+   ===================================================== */
+function showDetail(id){
+  const s=seforim.find(x=>x.id===id);if(!s)return;
+  const pc=PC[s.pay];
+  const isSp=s.orientation==='spine';
+  const iw=isSp?20:68, ih=isSp?90:96;
+  const imgEl=s.cover
+    ?'<img src="'+esc(s.cover)+'" style="width:'+iw+'px;height:'+ih+'px;object-fit:cover;display:block;">'
+    :'<div class="dimg-fb" style="width:'+iw+'px;height:'+ih+'px;background:'+pc+'"><span>'+esc((s.name||'').substring(0,14))+'</span></div>';
+  const setBtn=s.totalVols>1
+    ?'<button class="db-del-set" onclick="delSet(\''+esc(s.setId||'')+'\','+s.totalVols+')">Delete set ('+s.totalVols+')</button>'
+    :'';
+  document.getElementById('det-content').innerHTML=
+    '<div class="dhead">'
+      +'<div class="dimg-wrap" onclick="triggerChange('+id+')">'
+        +'<div class="dimg" style="width:'+iw+'px;">'+imgEl+'</div>'
+        +'<div class="dimg-hover">Change photo</div>'
+      +'</div>'
+      +'<div style="flex:1;">'
+        +'<div class="dname">'+esc(s.name)+'</div>'
+        +'<span class="dbadge" style="background:'+pc+'22;color:'+pc+';">'+PL[s.pay]+'</span>'
+        +(s.moshiach?'<span class="dbadge" style="background:#f0e8ff;color:#5a2d9a;">'+ML[s.moshiach]+'</span>':'')
+        +(s.condition==='used'?'<span class="dbadge" style="background:#fff3cd;color:#856404;">Used</span>':'')
+      +'</div>'
+    +'</div>'
+    +'<div class="drows">'
+      +(s.totalVols>1?'<div class="drow"><span class="dk">Volume</span><span class="dv">'+s.vol+' of '+s.totalVols+'</span></div>':'')
+      +'<div class="drow"><span class="dk">Price</span><span class="dv">'+(s.price?'$'+s.price.toFixed(2):'—')+'</span></div>'
+      +'<div class="drow"><span class="dk">Payment</span><span class="dv">'+PL[s.pay]+'</span></div>'
+      +'<div class="drow"><span class="dk">Location</span><span class="dv">'+LL[s.loc]+'</span></div>'
+      +(s.author?'<div class="drow"><span class="dk">Author</span><span class="dv">'+esc(s.author)+'</span></div>':'')
+      +(s.size?'<div class="drow"><span class="dk">Size</span><span class="dv">'+SZL[s.size]+'</span></div>':'')
+      +'<div class="drow"><span class="dk">Moshiach</span><span class="dv">'+(ML[s.moshiach]||'—')+'</span></div>'
+      +'<div class="drow"><span class="dk">Condition</span><span class="dv">'+(s.condition==='used'?'Used':'New')+'</span></div>'
+      +'<div class="drow"><span class="dk">Display</span><span class="dv">'+(s.orientation==='spine'?'Spine':'Cover')+'</span></div>'
+    +'</div>'
+    +'<div class="dbtns">'
+      +'<button class="db-close" onclick="closeAll()">Close</button>'
+      +'<button class="db-edit" onclick="closeAll();openAdd(seforim.find(x=>x.id==='+id+'))">Edit</button>'
+      +'<button class="db-del" onclick="delOne('+id+')">Delete</button>'
+      +setBtn
+    +'</div>';
+  document.getElementById('det-ov').classList.add('open');
+}
+
+/* =====================================================
+   SCAN BOOKS (AI-powered via Claude API)
+   ===================================================== */
+function openScan(){
+  document.getElementById('scan-file').value='';
+  document.getElementById('scan-prev').style.display='none';
+  document.getElementById('scan-txt').textContent='Tap to take or upload a photo of books';
+  document.getElementById('scan-results').innerHTML='';
+  document.getElementById('scan-spinner').style.display='none';
+  document.getElementById('scan-ov').classList.add('open');
+}
+
+async function handleScanPhoto(inp){
+  const f=inp.files[0];if(!f)return;
+  readFile(f,async url=>{
+    const p=document.getElementById('scan-prev');p.src=url;p.style.display='block';
+    document.getElementById('scan-txt').textContent='Photo loaded';
+    document.getElementById('scan-results').innerHTML='';
+    document.getElementById('scan-spinner').style.display='block';
+    try{
+      const b64=url.split(',')[1];
+      const resp=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514',
+          max_tokens:1000,
+          messages:[{role:'user',content:[
+            {type:'image',source:{type:'base64',media_type:f.type,data:b64}},
+            {type:'text',text:'Look at this image of books/seforim. Identify each book/sefer you can see. For each one return a JSON array (and ONLY the JSON array, no markdown) where each item has: {"title":"...","author":"...","language":"Hebrew/English/Other"}. If you cannot identify any books clearly, return []. Be concise.'}
+          ]}]
+        })
+      });
+      const data=await resp.json();
+      const text=data.content&&data.content.map(c=>c.text||'').join('');
+      let books=[];
+      try{books=JSON.parse(text.replace(/```json|```/g,'').trim());}catch(e){books=[];}
+      document.getElementById('scan-spinner').style.display='none';
+      renderScanResults(books,url);
+    }catch(e){
+      document.getElementById('scan-spinner').style.display='none';
+      document.getElementById('scan-results').innerHTML='<p style="color:#a32d2d;font-size:11px;padding:8px;">Could not identify books automatically. Please add them manually.</p>';
+    }
+  });
+}
+
+function renderScanResults(books,photoUrl){
+  const cont=document.getElementById('scan-results');
+  if(!books.length){
+    cont.innerHTML='<p style="color:#888;font-size:11px;padding:8px;text-align:center;">No books identified clearly. <button onclick="closeAll();openAdd()" style="background:#c47a20;color:#fff;border:none;border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;">Add manually</button></p>';
+    return;
+  }
+  cont.innerHTML='<p style="font-size:10px;color:#888;margin-bottom:6px;">Found '+books.length+' book(s) — tap to review and add each one:</p>';
+  books.forEach(b=>{
+    const card=document.createElement('div');card.className='scan-result-card';
+    card.innerHTML='<div class="scan-result-title">'+esc(b.title||'Unknown title')+'</div>'
+      +'<div class="scan-result-meta">'+(b.author?'by '+esc(b.author)+' ':'')+( b.language?'· '+esc(b.language):'')+'</div>'
+      +'<div class="scan-btn-row">'
+        +'<button class="scan-add-btn" onclick="openAddFromScan('+JSON.stringify(b).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026')+',\''+esc(photoUrl)+'\')">Review &amp; Add</button>'
+      +'</div>';
+    cont.appendChild(card);
+  });
+}
+
+async function openAddFromScan(bookData, photoUrl){
+  closeAll();
+  /* Pre-fill the add form with whatever AI found, open it so user fills in the rest */
+  const prefill={
+    name:bookData.title||'',
+    author:bookData.author||'',
+    /* Use the scanned photo as the book cover */
+    cover:photoUrl,
+    orientation:'cover',
+    userPhoto:true
+  };
+  /* Try to get a proper cover image from Open Library */
+  if(bookData.title){
+    const olRes=await getCover(bookData.title);
+    if(olRes&&olRes.url)prefill.cover=olRes.url;
+    if(olRes&&olRes.author&&!prefill.author)prefill.author=olRes.author;
+  }
+  pendingPhoto={url:prefill.cover,type:'cover'};
+  openAdd(prefill);
+}
+
+/* =====================================================
+   WISHLIST
+   ===================================================== */
+function openWishAdd(prefill){
+  pendingPhoto=null;
+  const reset=(id,v='')=>{const el=document.getElementById(id);if(el)el.value=v;};
+  reset('w-link','');reset('w-name','');reset('w-author','');reset('w-price','');reset('w-vols',1);reset('w-size','');reset('w-edit-id','');
+  document.getElementById('w-photo-prev').style.display='none';
+  document.getElementById('w-photo-prev').src='';
+  document.getElementById('w-photo-txt').textContent='Tap to upload';
+  document.getElementById('w-photo').value='';
+  document.getElementById('fetch-note').className='fetch-note';
+  document.getElementById('wish-title').textContent='Add to Wishlist';
+  if(prefill){
+    reset('w-name',prefill.name||'');reset('w-author',prefill.author||'');
+    reset('w-price',prefill.price||'');reset('w-vols',prefill.vols||1);
+    reset('w-size',prefill.size||'');reset('w-link',prefill.link||'');
+    reset('w-edit-id',String(prefill.id||''));
+    document.getElementById('wish-title').textContent='Edit Wishlist Item';
+    if(prefill.cover){
+      pendingPhoto={url:prefill.cover,type:'cover'};
+      const p=document.getElementById('w-photo-prev');p.src=prefill.cover;p.style.display='block';
+      document.getElementById('w-photo-txt').textContent='Current photo — tap to replace';
+    }
+  }
+  document.getElementById('wish-ov').classList.add('open');
+  setTimeout(()=>document.getElementById('w-name').focus(),50);
+}
+
+async function fetchWishLink(){
+  const link=document.getElementById('w-link').value.trim();if(!link)return;
+  const note=document.getElementById('fetch-note');
+  note.className='fetch-note';note.textContent='Fetching...';note.style.display='block';
+  try{
+    const raw=link.split('/').pop().replace(/[?#].*/,'').replace(/[-_+]/g,' ').replace(/\.[^/.]+$/,'').trim();
+    const name=decodeURIComponent(raw)||'';
+    if(name)document.getElementById('w-name').value=name;
+    const res=await getCover(name);
+    if(res&&res.url){
+      pendingPhoto={url:res.url,type:'cover'};
+      document.getElementById('w-photo-prev').src=res.url;
+      document.getElementById('w-photo-prev').style.display='block';
+      document.getElementById('w-photo-txt').textContent='Cover found';
+    }
+    if(res&&res.author&&!document.getElementById('w-author').value)document.getElementById('w-author').value=res.author;
+    note.className='fetch-note ok';note.textContent='Done! Adjust details below if needed.';
+  }catch(e){
+    note.className='fetch-note err';note.textContent='Could not auto-fetch — fill in manually.';
+  }
+}
+
+function saveWish(){
+  const name=document.getElementById('w-name').value.trim();if(!name){document.getElementById('w-name').focus();return;}
+  const eid=document.getElementById('w-edit-id').value;
+  const item={
+    id:eid||String(uid()),name,
+    author:document.getElementById('w-author').value.trim(),
+    price:parseFloat(document.getElementById('w-price').value)||0,
+    vols:Math.max(1,parseInt(document.getElementById('w-vols').value)||1),
+    size:document.getElementById('w-size').value,
+    link:document.getElementById('w-link').value.trim(),
+    cover:pendingPhoto?pendingPhoto.url:null,
+    addedAt:Date.now()
+  };
+  if(eid){const i=wishlist.findIndex(x=>x.id===eid);if(i>-1)wishlist[i]={...wishlist[i],...item};else wishlist.push(item);}
+  else wishlist.push(item);
+  closeAll();save();renderWishlist();updateStats();
+}
+
+function delWish(id){
+  wishlist=wishlist.filter(x=>x.id!==id);
+  save();renderWishlist();updateStats();
+}
+
+function openGotIt(id){
+  const w=wishlist.find(x=>x.id===id);if(!w)return;
+  document.getElementById('g-wid').value=id;
+  document.getElementById('g-price').value=w.price||'';
+  document.getElementById('gotit-ov').classList.add('open');
+}
+
+async function confirmGotIt(){
+  const wid=document.getElementById('g-wid').value;
+  const w=wishlist.find(x=>x.id===wid);if(!w){closeAll();return;}
+  const pay=document.getElementById('g-pay').value;
+  const loc=document.getElementById('g-loc').value;
+  const price=parseFloat(document.getElementById('g-price').value)||w.price||0;
+  const condition=document.getElementById('g-cond').value;
+  const moshiach=document.getElementById('g-mosh').value;
+  const vols=w.vols||1;
+  let cover=w.cover||null;
+  if(!cover){const res=await getCover(w.name);cover=res&&res.url||null;}
+  const pp=vols>0?price/vols:price;
+  const sid=uid();
+  for(let i=0;i<vols;i++){
+    seforim.push({id:uid(),setId:sid,name:vols>1?w.name+' '+(i+1):w.name,setName:w.name,vol:vols>1?i+1:null,totalVols:vols,price:pp,pay,loc,author:w.author||'',condition,size:w.size||'',moshiach,cover,userPhoto:!!w.cover,orientation:'cover'});
+  }
+  wishlist=wishlist.filter(x=>x.id!==wid);
+  closeAll();save();renderLibrary();renderWishlist();switchTab('lib');
+}
+
+/* =====================================================
+   RENDER LIBRARY
+   ===================================================== */
+function updateStats(){
+  document.getElementById('s-total').textContent=seforim.length;
+  document.getElementById('s-owed').textContent='$'+seforim.filter(s=>s.pay==='parents').reduce((a,s)=>a+(s.price||0),0).toFixed(2);
+  document.getElementById('s-own').textContent='$'+seforim.filter(s=>s.pay!=='parents').reduce((a,s)=>a+(s.price||0),0).toFixed(2);
+  document.getElementById('s-wish').textContent=wishlist.length;
+}
+
+function renderLibrary(){
+  updateStats();
+  const q=(document.getElementById('search-inp').value||'').toLowerCase();
+  const list=q?seforim.filter(s=>
+    (s.name||'').toLowerCase().includes(q)||
+    (s.author||'').toLowerCase().includes(q)||
+    (s.setName||'').toLowerCase().includes(q)
+  ):seforim;
+
+  const cont=document.getElementById('shelves');
+  cont.innerHTML='';
+  const numShelves=Math.max(2,Math.ceil(list.length/PER_SHELF)+1);
+
+  for(let i=0;i<numShelves;i++){
+    const books=list.slice(i*PER_SHELF,(i+1)*PER_SHELF);
+    const sw=document.createElement('div');sw.className='shelf-wrap';
+    const bd=document.createElement('div');bd.className='shelf-board';
+
+    if(books.length===0){
+      const em=document.createElement('div');em.className='empty-shelf-msg';
+      em.textContent=i===0&&list.length===0?'Add your first sefer above':'';
+      bd.appendChild(em);
+    } else {
+      books.forEach(s=>{
+        const col=PC[s.pay]||'#4a7a9b';
+        const isSp=s.orientation==='spine';
+        const bw=isSp?20:58, bh=isSp?90:84;
+        const el=document.createElement('div');el.className='book';
+        if(s.cover){
+          const inner='<div class="b-cover-wrap" style="width:'+bw+'px;height:'+bh+'px;"><img src="'+esc(s.cover)+'" style="width:'+bw+'px;height:'+bh+'px;" onerror="this.parentNode.innerHTML=\'<div class=b-fb style=background:'+col+';width:'+bw+'px;height:'+bh+'px;><span>'+esc((s.name||'').substring(0,10))+'</span></div>\'"/></div>';
+          el.innerHTML=inner;
+        } else {
+          el.innerHTML='<div class="b-spine" style="background:'+col+';width:20px;height:88px;">'+esc((s.name||'').substring(0,20))+'</div>';
+        }
+        el.onclick=()=>showDetail(s.id);
+        bd.appendChild(el);
+      });
+    }
+    sw.appendChild(bd);
+    const eg=document.createElement('div');eg.className='shelf-edge';
+    sw.appendChild(eg);
+    cont.appendChild(sw);
+  }
+}
+
+/* =====================================================
+   RENDER WISHLIST
+   ===================================================== */
+function renderWishlist(){
+  updateStats();
+  const q=(document.getElementById('wish-search').value||'').toLowerCase();
+  const items=q?wishlist.filter(w=>(w.name||'').toLowerCase().includes(q)):wishlist;
+  const cont=document.getElementById('wish-list');
+  cont.innerHTML='';
+  if(!items.length){
+    cont.innerHTML='<div class="empty-wish">Your wishlist is empty.<br>Tap "+ Add to Wishlist" to start!<br><br>You can paste a product link<br>or fill in details manually.</div>';
+    return;
+  }
+  items.forEach(w=>{
+    const imgHtml=w.cover
+      ?'<img src="'+esc(w.cover)+'" alt="'+esc(w.name)+'">'
+      :'<div class="wish-thumb-fb">'+esc((w.name||'').substring(0,12))+'</div>';
+    const meta=[w.author,(w.price?'$'+w.price.toFixed(2):''),(w.vols>1?w.vols+' vols':''),(w.size?SZL[w.size]:'')].filter(Boolean).join(' · ');
+    const d=document.createElement('div');d.className='wish-item';
+    d.innerHTML='<div class="wish-thumb">'+imgHtml+'</div>'
+      +'<div class="wish-info">'
+        +'<div class="wish-name">'+esc(w.name)+'</div>'
+        +(meta?'<div class="wish-meta">'+esc(meta)+'</div>':'')
+        +(w.link?'<div style="font-size:10px;margin-bottom:4px;"><a href="'+esc(w.link)+'" target="_blank" style="color:#185fa5;">View link</a></div>':'')
+        +'<div class="wish-btns">'
+          +'<button class="wbtn-got" onclick="openGotIt(\''+esc(w.id)+'\')">Got it!</button>'
+          +'<button class="wbtn-edit" onclick="openWishAdd(wishlist.find(x=>x.id===\''+esc(w.id)+'\'))">Edit</button>'
+          +'<button class="wbtn-del" onclick="delWish(\''+esc(w.id)+'\')">Remove</button>'
+        +'</div>'
+      +'</div>';
+    cont.appendChild(d);
+  });
+}
+
+/* =====================================================
+   INIT
+   ===================================================== */
+load();
+renderLibrary();
+renderWishlist();
+</script>
+</body>
+</html>
